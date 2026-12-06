@@ -31,6 +31,9 @@ spring:
           timeout: 3000
           writetimeout: 5000
   jpa:
+    # AI 채팅은 SSE로 수십 초 동안 응답을 보낸다. OSIV가 켜져 있으면 그동안 DB 연결을 붙잡아
+    # 커넥션 풀(10개)이 동시 채팅 수의 상한이 되므로 끈다. 지연 로딩은 서비스 트랜잭션 안에서만 한다.
+    open-in-view: false
     hibernate:
       ddl-auto: update
     show-sql: true
