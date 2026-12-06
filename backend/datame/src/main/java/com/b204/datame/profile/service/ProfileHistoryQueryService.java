@@ -8,6 +8,7 @@ import com.b204.datame.profile.dto.res.ProfileResponseDto;
 import com.b204.datame.profile.dto.res.RelationTraitComparisonResponseDto;
 import com.b204.datame.profile.exception.ProfileErrorCode;
 import com.b204.datame.profile.exception.ProfileException;
+import com.b204.datame.profile.repository.ProfileHistoryRow;
 import com.b204.datame.profile.repository.ProfileRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -32,7 +33,7 @@ public class ProfileHistoryQueryService {
     public ProfileHistorySliceResponseDto getHistory(Long userId, int page, int size) {
         validatePagination(page, size);
 
-        Slice<ProfileEntity> profiles = profileRepository.findHistoryByUserId(
+        Slice<ProfileHistoryRow> profiles = profileRepository.findHistoryByUserId(
                 userId,
                 PageRequest.of(page, size)
         );
@@ -77,13 +78,13 @@ public class ProfileHistoryQueryService {
         );
     }
 
-    private HistoryItem toHistoryItem(ProfileEntity profile) {
+    private HistoryItem toHistoryItem(ProfileHistoryRow row) {
         return new HistoryItem(
-                profile.getProfileId(),
-                profile.getCreatedAt(),
-                profile.getRelation().getId(),
-                profile.getRelation().getRelationType(),
-                profile.getConversationType()
+                row.profileId(),
+                row.createdAt(),
+                row.relationId(),
+                row.relationType(),
+                row.conversationType()
         );
     }
 

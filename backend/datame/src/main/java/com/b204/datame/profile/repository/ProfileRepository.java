@@ -29,15 +29,25 @@ public interface ProfileRepository extends JpaRepository<ProfileEntity, Long> {
             Long relationId
     );
 
-    /** 전체 건수 조회가 필요 없는 프로필 이력 화면을 위해 Slice로 반환한다. */
-    @EntityGraph(attributePaths = "relation")
+    /**
+     * 전체 건수 조회가 필요 없는 프로필 이력 화면을 위해 Slice로 반환한다.
+     * 엔티티로 읽으면 역방향 일대일(mappedBy)이 기본 EAGER라 행마다 SELECT가 2번씩 더 나가므로,
+     * 화면에 쓰는 필드만 생성자 식으로 골라 SQL 한 번으로 끝낸다.
+     */
     @Query("""
-            SELECT profile
+            SELECT new com.b204.datame.profile.repository.ProfileHistoryRow(
+                profile.profileId,
+                profile.createdAt,
+                relation.id,
+                relation.relationType,
+                profile.conversationType
+            )
             FROM ProfileEntity profile
+            JOIN profile.relation relation
             WHERE profile.user.userId = :userId
             ORDER BY profile.createdAt DESC, profile.profileId DESC
             """)
-    Slice<ProfileEntity> findHistoryByUserId(
+    Slice<ProfileHistoryRow> findHistoryByUserId(
             @Param("userId") Long userId,
             Pageable pageable
     );
